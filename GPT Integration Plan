@@ -1,0 +1,70 @@
+GPT Integration Plan – 申请试用 API 额度的实施路线图
+创建日期：2026-06-01
+目标：在获得 GPT API 试用额度后的 14 天内，完成 Java 爬虫项目与 GPT 的深度集成，并产出可验证的开源成果。
+
+一、集成目标
+将 GPT API（优先使用 gpt-3.5-turbo）应用于爬取的知识数据加工流程中，显著提升文本清洗质量、语义结构化程度及 RAG 友好度。
+
+二、功能模块与实现顺序
+序号	模块	功能描述	预计完成天数	产出文件
+1	GptCleaner	使用 GPT 提取 HTML 正文核心段落，去除广告/导航/侧栏噪音	2天	src/main/java/cn/cleaner/GptCleaner.java
+2	GptTagger	根据正文自动生成 3-5 个标签（如 "Java", "爬虫", "LLM"）	1天	src/main/java/cn/tagger/GptTagger.java
+3	GptSummarizer	对长文档（>2000字）生成 1-2 句话摘要	1天	src/main/java/cn/summarizer/GptSummarizer.java
+4	GptSimilarityChecker	在 SimHash 边界模糊时，用 GPT 辅助判断是否重复内容	2天	src/main/java/cn/dedup/GptSimilarityChecker.java
+5	QaPairGenerator	从高质量文档生成（问题, 答案）对，供微调或评估使用	2天	src/main/java/cn/qagenerator/QaPairGenerator.java
+6	缓存与降级机制	实现调用结果缓存（基于内容哈希）、超时重试、每日限额控制	2天	src/main/java/cn/cache/GptCacheManager.java
+7	集成测试与示例	使用真实网站（JDK文档、Spring官方指南）完成端到端测试	2天	src/test/java/cn/integration/GptIntegrationTest.java
+8	文档与报告	编写使用说明、额度消耗报告、最佳实践	2天	docs/gpt-usage-report.md, docs/gpt-best-practices.md
+总预计开发时间：14 天（可并行开发部分模块）
+
+三、量化产出承诺
+完成后，仓库将新增以下可验证内容：
+
+至少 200 条真实生成的 QA 对（data/qa-pairs.json）
+
+一份完整的 GPT 额度消耗报告，包含：
+
+总调用次数
+
+总 Token 消耗（输入/输出分别统计）
+
+估算成本（USD）
+
+缓存命中率
+
+降级触发次数
+
+一个可运行的端到端示例（examples/gpt-enhanced-demo），一键运行展示“爬取 → GPT清洗 → 标签 → 摘要 → 存入 JSON”
+
+5 分钟操作视频（YouTube/B站），链接放于 README
+
+中英文使用文档，说明如何配置 API 密钥、调整调用参数、开关各模块
+
+四、额度使用原则
+优先使用 gpt-3.5-turbo，避免使用 gpt-4
+
+每日 Token 上限：100,000（可配置）
+
+同一 URL / 同一内容哈希，7 天内不重复调用
+
+超时（10秒）或失败时自动回退到传统规则清洗
+
+五、风险与应对
+风险	应对措施
+API 额度提前耗尽	增加缓存 TTL、降低批量生成 QA 的频率、使用更小的模型
+某网站反爬导致无法获取内容	直接记录到 blocklist.txt，换用公开测试网站（如 Gutenberg 开源书籍）
+GPT 返回格式不稳定（如不是有效 JSON）	增加重试机制 + 正则提取，失败则跳过该文档
+账号被误封	严格遵守 rate limit，不使用代理绕过，提交前自检内容合规
+六、长期维护计划
+即使试用额度结束后，我仍会：
+
+保留所有 GPT 相关代码（只是默认关闭，用户可自备 Key 开启）
+
+根据社区反馈修复 bug
+
+如果项目获得足够星标/下载量，继续添加对新模型（如本地化小模型）的支持
+
+GitHub Issue 链接（本计划所在地址）：
+https://github.com/[你的GitHub用户名]/[你的仓库名]/issues/1
+
+完成上述所有内容后，我会在本 Issue 下逐条回复完成情况，并关闭此 Issue 作为里程碑。
